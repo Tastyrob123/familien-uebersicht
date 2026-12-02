@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Familien · Übersicht</title>
+<style>
+@font-face{font-family:Lineal;src:url(fonts/Lineal-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Lineal;src:url(fonts/Lineal-Medium.woff2) format("woff2");font-weight:500}
+:root{--grund:#f5f0e6;--papier:#fffdf8;--tinte:#111421;--leise:#6b6a72;--linie:#e4dccb;--marine:#1f213b;--taupe:#b9a88f;--rot:#c8372d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grund);color:var(--tinte);font:400 16px/1.5 Lineal,-apple-system,Helvetica,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:56px 24px 96px}
+.titel h1{font-weight:500;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0;letter-spacing:-.01em}
+.titel p{color:var(--leise);margin:12px 0 0}
+.summe{display:flex;gap:40px;margin:36px 0 8px;flex-wrap:wrap}
+.summe div b{display:block;font-weight:500;font-size:40px;line-height:1}
+.summe div span{color:var(--leise);font-size:14px}
+h2{font-weight:500;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--leise);margin:56px 0 12px}
+.familie{background:var(--papier);border:1px solid var(--linie);border-radius:14px;margin:0 0 10px;overflow:hidden}
+.kopf{all:unset;cursor:pointer;display:grid;grid-template-columns:1.3fr 1.2fr .9fr 140px 24px;gap:18px;align-items:center;width:100%;padding:20px 24px;box-sizing:border-box}
+.kopf:hover{background:#fbf7ef}
+.kopf:focus-visible{outline:2px solid var(--marine);outline-offset:-2px}
+.name{font-weight:500;font-size:20px}
+.ort,.zahl{color:var(--leise);font-size:15px}
+.fortschritt{height:6px;background:var(--linie);border-radius:6px;overflow:hidden}
+.fortschritt span{display:block;height:100%;background:var(--marine);border-radius:6px}
+.pfeil{font-size:26px;color:var(--leise);transition:transform .3s cubic-bezier(.3,1.4,.5,1);justify-self:end}
+.familie.offen .pfeil{transform:rotate(90deg)}
+.inhalt{padding:0 24px 24px;border-top:1px solid var(--linie)}
+.satz{font-size:17px;margin:20px 0 18px;max-width:760px}
+.haeuser{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.haus{border:1px solid var(--linie);border-radius:12px;padding:18px;background:#fff}
+.haus h3{font-weight:500;font-size:18px;margin:0}
+.haus header p{margin:2px 0 14px;color:var(--leise);font-size:14px}
+.leiste{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.leiste li{font-size:11px;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+.leiste i{display:block;height:8px;border-radius:4px;background:var(--linie);margin-bottom:6px}
+.leiste .f i{background:var(--marine)}
+.leiste .l i{background:linear-gradient(90deg,var(--marine) 50%,var(--linie) 50%)}
+.leiste .x i{background:repeating-linear-gradient(135deg,var(--linie) 0 3px,transparent 3px 6px)}
+.leiste span{display:block;color:var(--tinte)}
+.leiste em{font-style:normal;color:var(--leise)}
+.leiste .l em{color:var(--marine);font-weight:500}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{display:inline-flex;align-items:center;gap:8px;color:var(--tinte);text-decoration:none;font-size:14px;padding:7px 8px 7px 13px;border:1px solid var(--linie);border-radius:999px;background:var(--papier)}
+nav a b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--marine);color:#fff;font-size:11px;font-weight:400}
+nav a:hover{border-color:var(--marine)}
+.notiz{margin:12px 0 0;font-size:13.5px;color:var(--leise)}
+.fuss{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--linie)}
+.fuss h4{margin:0 0 6px;font-weight:500;font-size:14px}
+.fuss ul{margin:0;padding:0 0 0 18px;font-size:15px}
+.legende{display:flex;gap:20px;color:var(--leise);font-size:13px;margin:6px 0 0;flex-wrap:wrap}
+.legende i{display:inline-block;width:22px;height:8px;border-radius:4px;background:var(--linie);margin-right:7px;vertical-align:middle}
+.legende .f{background:var(--marine)} .legende .l{background:linear-gradient(90deg,var(--marine) 50%,var(--linie) 50%)}
+@media (max-width:760px){
+ .kopf{grid-template-columns:1fr 24px;gap:4px 12px}
+ .kopf .name{grid-column:1} .kopf .pfeil{grid-column:2;grid-row:1}
+ .ort,.zahl,.fortschritt{grid-column:1}
+ .haeuser{grid-template-columns:1fr}
+ main{padding:36px 16px 72px}
+}
+@media (prefers-reduced-motion:reduce){.pfeil{transition:none}}
+</style></head>
+<body><main>
+<div class="titel"><h1>Familien und Häuser</h1><p>Stand 22.10.2026 abends · Versand der Briefe am 04.11. über Hannover</p></div>
+<div class="summe">
+  <div><b>22</b><span>Häuser mit Brief</span></div>
+  <div><b>18</b><span>Briefe</span></div>
+  <div><b>10</b><span>Familien und Einzelhäuser</span></div>
+</div>
+<p class="legende"><span><i class="f"></i>fertig</span><span><i class="l"></i>läuft</span><span><i></i>offen</span></p>
+<h2>In Arbeit</h2>
+  <section class="familie" id="f0">
+    <button class="kopf" aria-expanded="false" aria-controls="i0">
+      <span class="name">Familie Maeder</span>
+      <span class="ort">Interlaken und Kandersteg</span>
+      <span class="zahl">4 Häuser · 2 Briefe</span>
+      <span class="fortschritt"><span style="width:93%"></span></span>
+      <span class="pfeil">›</span>
+    </button>
+    <div class="inhalt" id="i0" hidden>
+      <p class="satz">Vier Häuser, fertig und online. Zwei Mails und LinkedIn sind raus, bisher kein echter Besuch.</p>
+      <div class="haeuser">
+      <article class="haus">
+        <header><h3>Carlton-Europe</h3><p>Interlaken</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="f"><i></i><span>Konzept</span><em>fertig</em></li><li class="f"><i></i><span>Website</span><em>fertig</em></li><li class="f"><i></i><span>Werkbank</span><em>fertig</em></li><li class="f"><i></i><span>Online</span><em>fertig</em></li><li class="l"><i></i><span>Brief</span><em>läuft</em></li></ol>
+        <nav><a href="https://www.carltoneurope.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a><a href="https://tastyrob123.github.io/carlton-europe-entwurf" target="_blank" rel="noopener">Unser Entwurf<b>↗</b></a><a href="https://tastyrob123.github.io/carlton-europe-entwurf/werkbank/" target="_blank" rel="noopener">Werkbank<b>↗</b></a></nav>
+        <p class="notiz">Brief an Herrn Maeder: Fassung 6</p>
+      </article>
+      <article class="haus">
+        <header><h3>Waldhotel Doldenhorn</h3><p>Kandersteg</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="f"><i></i><span>Konzept</span><em>fertig</em></li><li class="f"><i></i><span>Website</span><em>fertig</em></li><li class="f"><i></i><span>Werkbank</span><em>fertig</em></li><li class="f"><i></i><span>Online</span><em>fertig</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://tastyrob123.github.io/waldhotel-doldenhorn-entwurf" target="_blank" rel="noopener">Unser Entwurf<b>↗</b></a><a href="https://tastyrob123.github.io/waldhotel-doldenhorn-entwurf/werkbank/" target="_blank" rel="noopener">Werkbank<b>↗</b></a></nav>
+        
+      </article>
+      <article class="haus">
+        <header><h3>Landgasthof Ruedihus</h3><p>Kandersteg</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="f"><i></i><span>Konzept</span><em>fertig</em></li><li class="f"><i></i><span>Website</span><em>fertig</em></li><li class="f"><i></i><span>Werkbank</span><em>fertig</em></li><li class="f"><i></i><span>Online</span><em>fertig</em></li><li class="x"><i></i><span>Brief</span><em>entfällt</em></li></ol>
+        <nav><a href="https://tastyrob123.github.io/landgasthof-ruedihus-entwurf" target="_blank" rel="noopener">Unser Entwurf<b>↗</b></a><a href="https://tastyrob123.github.io/landgasthof-ruedihus-entwurf/werkbank/" target="_blank" rel="noopener">Werkbank<b>↗</b></a></nav>
+        
+      </article>
+      <article class="haus">
+        <header><h3>Berghotel Gasterntal</h3><p>Kandersteg</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="f"><i></i><span>Konzept</span><em>fertig</em></li><li class="f"><i></i><span>Website</span><em>fertig</em></li><li class="f"><i></i><span>Werkbank</span><em>fertig</em></li><li class="f"><i></i><span>Online</span><em>fertig</em></li><li class="x"><i></i><span>Brief</span><em>entfällt</em></li></ol>
+        <nav><a href="https://tastyrob123.github.io/berghotel-gasterntal-entwurf" target="_blank" rel="noopener">Unser Entwurf<b>↗</b></a><a href="https://tastyrob123.github.io/berghotel-gasterntal-entwurf/werkbank/" target="_blank" rel="noopener">Werkbank<b>↗</b></a></nav>
+        
+      </article></div>
+      <div class="fuss"><div><h4>Briefe</h4><ul><li>Stephan Maeder · Carlton-Europe</li><li>René-François und Patric Maeder · Waldhotel Doldenhorn</li></ul></div><nav><a href="https://tastyrob123.github.io/familie-maeder-entwuerfe" target="_blank" rel="noopener">Übersicht der Familie<b>↗</b></a></nav></div>
+    </div>
+  </section>
+  <section class="familie" id="f1">
+    <button class="kopf" aria-expanded="false" aria-controls="i1">
+      <span class="name">Familie Kuchler</span>
+      <span class="ort">Wigoltingen und Bottighofen</span>
+      <span class="zahl">2 Häuser · 2 Briefe</span>
+      <span class="fortschritt"><span style="width:83%"></span></span>
+      <span class="pfeil">›</span>
+    </button>
+    <div class="inhalt" id="i1" hidden>
+      <p class="satz">Zwei Restaurants, online und demo-geprüft. Deine persönliche Gegenprüfung steht aus.</p>
+      <div class="haeuser">
+      <article class="haus">
+        <header><h3>Taverne zum Schäfli</h3><p>Wigoltingen</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="f"><i></i><span>Konzept</span><em>fertig</em></li><li class="f"><i></i><span>Website</span><em>fertig</em></li><li class="f"><i></i><span>Werkbank</span><em>fertig</em></li><li class="f"><i></i><span>Online</span><em>fertig</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://www.schaefli-wigoltingen.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a><a href="https://schaefli.tastystudios.ch" target="_blank" rel="noopener">Unser Entwurf<b>↗</b></a><a href="https://tastyrob123.github.io/schaefli-wigoltingen-entwurf/werkbank/" target="_blank" rel="noopener">Werkbank<b>↗</b></a></nav>
+        <p class="notiz">Werkzeuge als Demo geprüft · deine Gegenprüfung offen</p>
+      </article>
+      <article class="haus">
+        <header><h3>Wirtschaft am Schlössli</h3><p>Bottighofen</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="f"><i></i><span>Konzept</span><em>fertig</em></li><li class="f"><i></i><span>Website</span><em>fertig</em></li><li class="f"><i></i><span>Werkbank</span><em>fertig</em></li><li class="f"><i></i><span>Online</span><em>fertig</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://www.schloessli-bottighofen.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a><a href="https://schloessli.tastystudios.ch" target="_blank" rel="noopener">Unser Entwurf<b>↗</b></a></nav>
+        <p class="notiz">Werkzeuge als Demo geprüft · deine Gegenprüfung offen</p>
+      </article></div>
+      <div class="fuss"><div><h4>Briefe</h4><ul><li>Christian Kuchler · Taverne zum Schäfli</li><li>Christian Kuchler · Wirtschaft am Schlössli</li></ul></div><nav><a href="https://tastyrob123.github.io/familie-kuchler-startseite/" target="_blank" rel="noopener">Familienseite (lokal)<b>↗</b></a></nav></div>
+    </div>
+  </section>
+  <section class="familie" id="f2">
+    <button class="kopf" aria-expanded="false" aria-controls="i2">
+      <span class="name">Familie Zurbriggen</span>
+      <span class="ort">Saas-Almagell und Zermatt</span>
+      <span class="zahl">3 Häuser · 2 Briefe</span>
+      <span class="fortschritt"><span style="width:44%"></span></span>
+      <span class="pfeil">›</span>
+    </button>
+    <div class="inhalt" id="i2" hidden>
+      <p class="satz">Drei Websites, eine weit, zwei brauchen noch viel. Werkbänke fehlen, nichts online.</p>
+      <div class="haeuser">
+      <article class="haus">
+        <header><h3>Wellness &amp; Spa Pirmin Zurbriggen</h3><p>Saas-Almagell, mit Loft-Suite</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="f"><i></i><span>Konzept</span><em>fertig</em></li><li class="l"><i></i><span>Website</span><em>läuft</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://www.wellnesshotel-zurbriggen.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a><a href="https://tastyrob123.github.io/wellness-zurbriggen-entwurf/" target="_blank" rel="noopener">Unser Entwurf (lokal)<b>↗</b></a></nav>
+        
+      </article>
+      <article class="haus">
+        <header><h3>Suitenhotel Zurbriggen</h3><p>Zermatt</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="f"><i></i><span>Konzept</span><em>fertig</em></li><li class="l"><i></i><span>Website</span><em>läuft</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://www.zurbriggen-zermatt.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a><a href="https://tastyrob123.github.io/suitenhotel-zermatt-entwurf/" target="_blank" rel="noopener">Unser Entwurf (lokal)<b>↗</b></a></nav>
+        
+      </article>
+      <article class="haus">
+        <header><h3>Hotel Monte-Moro</h3><p>Saas-Almagell</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="f"><i></i><span>Konzept</span><em>fertig</em></li><li class="l"><i></i><span>Website</span><em>läuft</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="x"><i></i><span>Brief</span><em>entfällt</em></li></ol>
+        <nav><a href="https://www.monte-moro.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a><a href="https://tastyrob123.github.io/monte-moro-entwurf/" target="_blank" rel="noopener">Unser Entwurf (lokal)<b>↗</b></a></nav>
+        <p class="notiz">Im Register steht bei der Resort Monte Moro AG nur Oliver Wachs, im Impressum Esther und Fabian</p>
+      </article></div>
+      <div class="fuss"><div><h4>Briefe</h4><ul><li>Esther und Fabian Zurbriggen · Wellness &amp; Spa</li><li>Moni und Pirmin Zurbriggen · Suitenhotel Zermatt</li></ul></div></div>
+    </div>
+  </section>
+  <section class="familie" id="f3">
+    <button class="kopf" aria-expanded="false" aria-controls="i3">
+      <span class="name">Salt &amp; Silver</span>
+      <span class="ort">Hamburg</span>
+      <span class="zahl">1 Haus · 1 Brief</span>
+      <span class="fortschritt"><span style="width:83%"></span></span>
+      <span class="pfeil">›</span>
+    </button>
+    <div class="inhalt" id="i3" hidden>
+      <p class="satz">Online. Website am 24.10. durchgegangen und neu online, Werkbank folgt im eigenen Durchgang.</p>
+      <div class="haeuser">
+      <article class="haus">
+        <header><h3>Salt &amp; Silver</h3><p>Hamburg</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="f"><i></i><span>Konzept</span><em>fertig</em></li><li class="f"><i></i><span>Website</span><em>fertig</em></li><li class="f"><i></i><span>Werkbank</span><em>fertig</em></li><li class="f"><i></i><span>Online</span><em>fertig</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://saltandsilver.de" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a><a href="https://tastyrob123.github.io/salt-and-silver-studie" target="_blank" rel="noopener">Unser Entwurf<b>↗</b></a><a href="https://tastyrob123.github.io/salt-and-silver-studie/werkbank/" target="_blank" rel="noopener">Werkbank<b>↗</b></a></nav>
+        <p class="notiz">Website durchgegangen und online (24.10.): Formular und Tischfenster im Stil des Hauses, feste Chat-Antworten, Fehlerseite. Werkbank noch durchgehen bis 30.10.</p>
+      </article></div>
+      <div class="fuss"><div><h4>Briefe</h4><ul><li>Salt &amp; Silver</li></ul></div></div>
+    </div>
+  </section><h2>Neu</h2>
+  <section class="familie" id="f4">
+    <button class="kopf" aria-expanded="false" aria-controls="i4">
+      <span class="name">Familie Steiner</span>
+      <span class="ort">Brig und Grimselpass</span>
+      <span class="zahl">2 Häuser · 2 Briefe</span>
+      <span class="fortschritt"><span style="width:17%"></span></span>
+      <span class="pfeil">›</span>
+    </button>
+    <div class="inhalt" id="i4" hidden>
+      <p class="satz">Zwei Häuser der Familie. Europe Brig und Alpenlodge gehören laut Register anderen und sind raus.</p>
+      <div class="haeuser">
+      <article class="haus">
+        <header><h3>Hotel Victoria</h3><p>Brig</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="o"><i></i><span>Konzept</span><em>offen</em></li><li class="o"><i></i><span>Website</span><em>offen</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://victoria-brig.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a></nav>
+        
+      </article>
+      <article class="haus">
+        <header><h3>Hotel Alpenrösli</h3><p>Grimselpass</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="o"><i></i><span>Konzept</span><em>offen</em></li><li class="o"><i></i><span>Website</span><em>offen</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://www.grimselpass.com" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a></nav>
+        
+      </article></div>
+      <div class="fuss"><div><h4>Briefe</h4><ul><li>Reto Steiner · Hotel Victoria</li><li>Siegfried und Reto Johann Steiner · Alpenrösli</li></ul></div></div>
+    </div>
+  </section>
+  <section class="familie" id="f5">
+    <button class="kopf" aria-expanded="false" aria-controls="i5">
+      <span class="name">Familie Gubler</span>
+      <span class="ort">Sarganserland</span>
+      <span class="zahl">3 Häuser · 2 Briefe</span>
+      <span class="fortschritt"><span style="width:18%"></span></span>
+      <span class="pfeil">›</span>
+    </button>
+    <div class="inhalt" id="i5" hidden>
+      <p class="satz">Drei Häuser. Werdenberg und Wangs führt Ludwig Gubler, Weisstannen gehört Marcel Frey, Andreas Gubler zeichnet mit.</p>
+      <div class="haeuser">
+      <article class="haus">
+        <header><h3>Landgasthof Werdenberg</h3><p>Werdenberg</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="o"><i></i><span>Konzept</span><em>offen</em></li><li class="o"><i></i><span>Website</span><em>offen</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://www.landgasthofwerdenberg.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a></nav>
+        
+      </article>
+      <article class="haus">
+        <header><h3>Parkhotel Wangs</h3><p>Wangs</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="o"><i></i><span>Konzept</span><em>offen</em></li><li class="o"><i></i><span>Website</span><em>offen</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="x"><i></i><span>Brief</span><em>entfällt</em></li></ol>
+        <nav><a href="https://parkhotel-wangs.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a></nav>
+        
+      </article>
+      <article class="haus">
+        <header><h3>Hotel Alpenhof</h3><p>Weisstannen</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="o"><i></i><span>Konzept</span><em>offen</em></li><li class="o"><i></i><span>Website</span><em>offen</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://alpenhof-weisstannen.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a></nav>
+        
+      </article></div>
+      <div class="fuss"><div><h4>Briefe</h4><ul><li>Ludwig Gubler · Landgasthof Werdenberg</li><li>Marcel Frey und Andreas Gubler · Alpenhof Weisstannen</li></ul></div></div>
+    </div>
+  </section>
+  <section class="familie" id="f6">
+    <button class="kopf" aria-expanded="false" aria-controls="i6">
+      <span class="name">Familie Fischer</span>
+      <span class="ort">Meisterschwanden und Ricken</span>
+      <span class="zahl">2 Häuser · 2 Briefe</span>
+      <span class="fortschritt"><span style="width:12%"></span></span>
+      <span class="pfeil">›</span>
+    </button>
+    <div class="inhalt" id="i6" hidden>
+      <p class="satz">Zwei Häuser, zwei Zuständige: Claude und Yvonne das Delphin, Sven das Schweizerhaus.</p>
+      <div class="haeuser">
+      <article class="haus">
+        <header><h3>Seehotel Delphin</h3><p>Meisterschwanden</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="o"><i></i><span>Konzept</span><em>offen</em></li><li class="o"><i></i><span>Website</span><em>offen</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://hotel-delphin.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a></nav>
+        
+      </article>
+      <article class="haus">
+        <header><h3>Gasthof Schweizerhaus</h3><p>Ricken</p></header>
+        <ol class="leiste"><li class="l"><i></i><span>Recherche</span><em>läuft</em></li><li class="o"><i></i><span>Konzept</span><em>offen</em></li><li class="o"><i></i><span>Website</span><em>offen</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://www.schweizerhaus-ricken.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a></nav>
+        
+      </article></div>
+      <div class="fuss"><div><h4>Briefe</h4><ul><li>Claude und Yvonne Fischer · Seehotel Delphin</li><li>Sven Fischer · Schweizerhaus Ricken</li></ul></div></div>
+    </div>
+  </section>
+  <section class="familie" id="f7">
+    <button class="kopf" aria-expanded="false" aria-controls="i7">
+      <span class="name">Familie Lauber</span>
+      <span class="ort">Zermatt</span>
+      <span class="zahl">2 Häuser · 2 Briefe</span>
+      <span class="fortschritt"><span style="width:0%"></span></span>
+      <span class="pfeil">›</span>
+    </button>
+    <div class="inhalt" id="i7" hidden>
+      <p class="satz">Zwei Häuser, beide bei Harry Lauber eingetragen.</p>
+      <div class="haeuser">
+      <article class="haus">
+        <header><h3>Matterhorn Lodge</h3><p>Zermatt</p></header>
+        <ol class="leiste"><li class="o"><i></i><span>Recherche</span><em>offen</em></li><li class="o"><i></i><span>Konzept</span><em>offen</em></li><li class="o"><i></i><span>Website</span><em>offen</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://www.matterhornlodge.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a></nav>
+        
+      </article>
+      <article class="haus">
+        <header><h3>Hotel Bahnhof</h3><p>Zermatt</p></header>
+        <ol class="leiste"><li class="o"><i></i><span>Recherche</span><em>offen</em></li><li class="o"><i></i><span>Konzept</span><em>offen</em></li><li class="o"><i></i><span>Website</span><em>offen</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://www.hotelbahnhofzermatt.com" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a></nav>
+        
+      </article></div>
+      <div class="fuss"><div><h4>Briefe</h4><ul><li>Harry Lauber · Matterhorn Lodge</li><li>Harry Lauber · Hotel Bahnhof</li></ul></div></div>
+    </div>
+  </section>
+  <section class="familie" id="f8">
+    <button class="kopf" aria-expanded="false" aria-controls="i8">
+      <span class="name">Familie Koller</span>
+      <span class="ort">Muri bei Bern und Arth</span>
+      <span class="zahl">2 Häuser · 2 Briefe</span>
+      <span class="fortschritt"><span style="width:0%"></span></span>
+      <span class="pfeil">›</span>
+    </button>
+    <div class="inhalt" id="i8" hidden>
+      <p class="satz">Sternen Muri bei Jeannette und Martin, Livinn bei Sascha. Das Livinn baute die Agentur Tells Söhne: vorher prüfen.</p>
+      <div class="haeuser">
+      <article class="haus">
+        <header><h3>Hotel Sternen</h3><p>Muri bei Bern</p></header>
+        <ol class="leiste"><li class="o"><i></i><span>Recherche</span><em>offen</em></li><li class="o"><i></i><span>Konzept</span><em>offen</em></li><li class="o"><i></i><span>Website</span><em>offen</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://www.sternenmuri.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a></nav>
+        <p class="notiz">3D-Rundgang des Hauses lässt sich einbauen</p>
+      </article>
+      <article class="haus">
+        <header><h3>Livinn</h3><p>Arth</p></header>
+        <ol class="leiste"><li class="o"><i></i><span>Recherche</span><em>offen</em></li><li class="o"><i></i><span>Konzept</span><em>offen</em></li><li class="o"><i></i><span>Website</span><em>offen</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://livinn.ch/de/" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a></nav>
+        <p class="notiz">Agentur Tells Söhne prüfen</p>
+      </article></div>
+      <div class="fuss"><div><h4>Briefe</h4><ul><li>Jeannette Koller-Petermann und Martin Koller · Sternen Muri</li><li>Sascha Koller · Livinn (falls die Agentur nicht fest dabei ist)</li></ul></div></div>
+    </div>
+  </section>
+  <section class="familie" id="f9">
+    <button class="kopf" aria-expanded="false" aria-controls="i9">
+      <span class="name">Golfhotel Les Hauts de Gstaad</span>
+      <span class="ort">Saanenmöser</span>
+      <span class="zahl">1 Haus · 1 Brief</span>
+      <span class="fortschritt"><span style="width:0%"></span></span>
+      <span class="pfeil">›</span>
+    </button>
+    <div class="inhalt" id="i9" hidden>
+      <p class="satz">Einzelhaus. Verwaltungsrat: Andrea Sprenger-von Siebenthal und Markus Sprenger.</p>
+      <div class="haeuser">
+      <article class="haus">
+        <header><h3>Golfhotel Les Hauts de Gstaad</h3><p>Saanenmöser</p></header>
+        <ol class="leiste"><li class="o"><i></i><span>Recherche</span><em>offen</em></li><li class="o"><i></i><span>Konzept</span><em>offen</em></li><li class="o"><i></i><span>Website</span><em>offen</em></li><li class="o"><i></i><span>Werkbank</span><em>offen</em></li><li class="o"><i></i><span>Online</span><em>offen</em></li><li class="o"><i></i><span>Brief</span><em>offen</em></li></ol>
+        <nav><a href="https://www.golfhotel.ch" target="_blank" rel="noopener">Heutige Seite<b>↗</b></a></nav>
+        
+      </article></div>
+      <div class="fuss"><div><h4>Briefe</h4><ul><li>Andrea und Markus Sprenger</li></ul></div></div>
+    </div>
+  </section><h2>Ohne Brief</h2>
+  <section class="familie" id="f10">
+    <button class="kopf" aria-expanded="false" aria-controls="i10">
+      <span class="name">Grand Beau-Rivage</span>
+      <span class="ort">Interlaken</span>
+      <span class="zahl">1 Haus · 0 Briefe</span>
+      <span class="fortschritt"><span style="width:100%"></span></span>
+      <span class="pfeil">›</span>
+    </button>
+    <div class="inhalt" id="i10" hidden>
+      <p class="satz">Einzelhaus, im Gespräch, Option auf ein zweites Haus. Kein Besuch aus der Schweiz.</p>
+      <div class="haeuser">
+      <article class="haus">
+        <header><h3>Grand Beau-Rivage</h3><p>Interlaken</p></header>
+        <ol class="leiste"><li class="f"><i></i><span>Recherche</span><em>fertig</em></li><li class="f"><i></i><span>Konzept</span><em>fertig</em></li><li class="f"><i></i><span>Website</span><em>fertig</em></li><li class="f"><i></i><span>Werkbank</span><em>fertig</em></li><li class="f"><i></i><span>Online</span><em>fertig</em></li><li class="x"><i></i><span>Brief</span><em>entfällt</em></li></ol>
+        <nav><a href="https://tastyrob123.github.io/grand-beau-rivage-entwurf/" target="_blank" rel="noopener">Unser Entwurf (lokal)<b>↗</b></a></nav>
+        
+      </article></div>
+      <div class="fuss"><div><h4>Briefe</h4><ul><li>Kein Brief</li></ul></div></div>
+    </div>
+  </section>
+</main>
+<script>
+document.querySelectorAll('.kopf').forEach(k=>k.addEventListener('click',()=>{
+  const s=k.parentElement, i=s.querySelector('.inhalt'), auf=i.hidden;
+  i.hidden=!auf; s.classList.toggle('offen',auf); k.setAttribute('aria-expanded',auf);
+  try{localStorage.setItem('offen',JSON.stringify([...document.querySelectorAll('.familie.offen')].map(x=>x.id)))}catch(_){}
+}));
+try{(JSON.parse(localStorage.getItem('offen'))||[]).forEach(id=>{const k=document.querySelector('#'+id+' .kopf');k&&k.click()})}catch(_){}
+</script>
+</body></html>
